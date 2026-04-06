@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>امتحان إنترنت الأشياء والأنظمة المدمجة | Eng. Ahmed Eid</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@300;400;500;700&family=Fira+Code&display=swap" rel="stylesheet">
+  
+  <style>
+    /* ── CSS Variables ── */
+    :root {
+      --primary:      #184663;
+      --primary-mid:  #1e5a80;
+      --accent:       #2980b9;
+      --light:        #5dade2;
+      --gold:         #f39c12;
+      --success:      #27ae60;
+      --danger:       #e74c3c;
+      --bg:           #0d2d42;
+      --card:         #1a3f5c;
+      --text:         #ecf0f1;
+      --muted:        #95a5a6;
+      --font-primary: 'Cairo', 'Tajawal', sans-serif;
+      --font-code:    'Fira Code', monospace;
+    }
+
+    /* ── Global Styles ── */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-primary);
+    }
+    body {
+      background: linear-gradient(135deg, var(--bg) 0%, var(--primary) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+    
+    /* ── Background Particles ── */
+    .bg-particles {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .particle {
+      position: absolute;
+      background: rgba(93, 173, 226, 0.15);
+      border-radius: 50%;
+      animation: float 15s infinite linear;
+    }
+    @keyframes float {
+      0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+      20% { opacity: 1; }
+      80% { opacity: 1; }
+      100% { transform: translateY(-20vh) scale(1.5); opacity: 0; }
+    }
+
+    /* ── Screen Management ── */
+    .screen {
+      display: none;
+      min-height: 100vh;
+      width: 100%;
+      padding: 2rem 1rem;
+      animation: fadeIn 0.6s ease-out forwards;
+    }
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Typography & Components ── */
+    h1, h2, h3 { font-weight: 700; margin-bottom: 1rem; }
+    p { margin-bottom: 1rem; line-height: 1.6; }
+    
+    .glass-card {
+      background: rgba(26, 63, 92, 0.85);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(93, 173, 226, 0.2);
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      width: 100%;
+      max-width: 600px;
+    }
+
+    .btn {
+      background: var(--primary-mid);
+      color: var(--text);
+      border: 2px solid var(--accent);
+      padding: 0.8rem 2rem;
+      border-radius: 50px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      outline: none;
+    }
+    .btn:hover {
+      background: var(--accent);
+      transform: scale(1.04);
+      box-shadow: 0 0 15px rgba(41, 128, 185, 0.5);
+    }
+    .btn::after {
+      content: '';
+      position: absolute;
+      top: -50%; left: -50%;
+      width: 200%; height: 200%;
+      background: linear-gradient(rgba(255,255,255,0.2), transparent, transparent);
+      transform: rotate(45deg);
+      animation: shimmer 3s infinite;
+    }
+    @keyframes shimmer {
+      0% { transform: translateX(-100%) rotate(45deg); }
+      100% { transform: translateX(100%) rotate(45deg); }
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      background: rgba(13, 45, 66, 0.6);
+      border: 2px solid var(--primary-mid);
+      color: var(--text);
+      padding: 1rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      font-family: var(--font-primary);
+    }
+    input[type="text"]:focus, textarea:focus {
+      outline: none;
+      border-color: var(--light);
+      box-shadow: 0 0 10px rgba(93, 173, 226, 0.4);
+    }
+    textarea { resize: vertical; min-height: 80px; }
+
+    /* ── Screen 1: Welcome ── */
+    .hero-badge {
+      background: var(--accent);
+      padding: 0.4rem 1rem;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+      display: inline-block;
+      animation: slideDown 0.6s ease-out;
+    }
+    .hero-icon { font-size: 4rem; margin-bottom: 1rem; animation: bounceIn 1s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+      margin: 1.5rem 0;
+      color: var(--gold);
+      font-weight: 600;
+    }
+    .name-card { text-align: center; margin-top: 2rem; }
+    .name-card label { display: block; margin-bottom: 1rem; font-size: 1.1rem; }
+    .name-card input { margin-bottom: 1.5rem; text-align: center; font-size: 1.2rem; }
+    .input-error { animation: shake 0.4s; border-color: var(--danger) !important; box-shadow: 0 0 10px rgba(231, 76, 60, 0.5) !important; }
+
+    @keyframes slideDown { from { transform: translateY(-50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes bounceIn { 0% { transform: scale(0); } 80% { transform: scale(1.1); } 100% { transform: scale(1); } }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+
+    /* ── Screen 2: Exam ── */
+    .top-bar {
+      position: sticky;
+      top: 0; left: 0; width: 100%;
+      background: rgba(13, 45, 66, 0.95);
+      backdrop-filter: blur(5px);
+      z-index: 100;
+      padding: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--accent);
+      margin-bottom: 2rem;
+    }
+    .progress-container {
+      width: 100%; height: 6px; background: var(--primary);
+      position: absolute; bottom: -1px; left: 0;
+    }
+    .progress-bar {
+      height: 100%; background: var(--gold);
+      width: 0%; transition: width 0.4s ease;
+    }
+    
+    .question-list { width: 100%; max-width: 800px; display: flex; flex-direction: column; gap: 2rem; margin-bottom: 3rem; }
+    .q-card {
+      background: var(--card); border: 1px solid rgba(93, 173, 226, 0.2);
+      border-radius: 12px; padding: 1.5rem; position: relative;
+      opacity: 0; transform: translateY(30px);
+      transition: all 0.5s ease;
+    }
+    .q-card.visible { opacity: 1; transform: translateY(0); }
+    .q-badge {
+      display: flex; align-items: center; gap: 0.5rem;
+      background: var(--primary-mid); padding: 0.3rem 0.8rem;
+      border-radius: 8px; width: fit-content; margin-bottom: 1rem;
+    }
+    .q-num { font-weight: 700; color: var(--gold); }
+    .q-text { font-size: 1.2rem; margin-bottom: 1.5rem; }
+    .q-text.ltr { direction: ltr; text-align: left; font-family: var(--font-primary); }
+    .q-code { font-family: var(--font-code); background: #0b2231; padding: 0.5rem; border-radius: 5px; direction: ltr; display: block; margin-top: 10px;}
+
+    /* MCQ */
+    .mcq-options { display: flex; flex-direction: column; gap: 0.8rem; }
+    .mcq-option {
+      background: rgba(13, 45, 66, 0.5); border: 1px solid var(--primary-mid);
+      padding: 1rem; border-radius: 8px; cursor: pointer;
+      display: flex; align-items: center; gap: 1rem;
+      transition: all 0.2s ease;
+    }
+    .mcq-option:hover { background: rgba(93, 173, 226, 0.1); border-color: var(--light); }
+    .mcq-option.selected {
+      background: rgba(41, 128, 185, 0.3); border-color: var(--light);
+      transform: scale(1.02); box-shadow: 0 0 10px rgba(93, 173, 226, 0.2);
+    }
+    .opt-letter { background: var(--primary); padding: 0.3rem 0.8rem; border-radius: 5px; font-weight: bold; }
+    .opt-check { margin-right: auto; opacity: 0; color: var(--success); font-weight: bold; transition: opacity 0.2s; }
+    .mcq-option.selected .opt-check { opacity: 1; }
+    .mcq-option.ltr { direction: ltr; }
+    .mcq-option.ltr .opt-check { margin-right: 0; margin-left: auto; }
+
+    /* T/F */
+    .tf-group { display: flex; gap: 1rem; }
+    .tf-btn {
+      flex: 1; background: rgba(13, 45, 66, 0.5); border: 1px solid var(--primary-mid);
+      color: var(--text); padding: 1rem; border-radius: 8px; cursor: pointer;
+      font-weight: bold; transition: all 0.3s ease;
+    }
+    .tf-btn:hover { background: rgba(93, 173, 226, 0.1); }
+    .tf-btn.selected[data-val="true"] { background: rgba(39, 174, 96, 0.3); border-color: var(--success); transform: translateY(-3px); }
+    .tf-btn.selected[data-val="false"] { background: rgba(231, 76, 60, 0.3); border-color: var(--danger); transform: translateY(-3px); }
+
+    /* Submit Section */
+    .submit-container { width: 100%; text-align: center; padding: 2rem 0; }
+    #submitBtn { font-size: 1.3rem; padding: 1rem 3rem; background: var(--success); border-color: #2ecc71; }
+    #submitBtn:hover { background: #2ecc71; box-shadow: 0 0 20px rgba(46, 204, 113, 0.6); }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.7); backdrop-filter: blur(5px);
+      display: none; justify-content: center; align-items: center; z-index: 1000;
+    }
+    .modal-overlay.active { display: flex; animation: fadeIn 0.3s; }
+    .modal-card { text-align: center; max-width: 400px; padding: 2rem; background: var(--card); border-radius: 16px; border: 1px solid var(--accent); }
+    .modal-btns { display: flex; gap: 1rem; margin-top: 1.5rem; justify-content: center; }
+    .modal-btns button { padding: 0.6rem 1.2rem; border-radius: 8px; cursor: pointer; font-weight: bold; border: none; }
+    .btn-confirm { background: var(--success); color: white; }
+    .btn-cancel { background: var(--muted); color: white; }
+
+    /* ── Screen 3: Results ── */
+    .results-container { width: 100%; max-width: 700px; display: flex; flex-direction: column; gap: 2rem; align-items: center;}
+    
+    /* Ring */
+    .score-ring-wrap { position: relative; width: 200px; height: 200px; }
+    .score-ring { transform: rotate(-90deg); width: 100%; height: 100%; }
+    .score-ring circle { fill: none; stroke-width: 12; stroke-linecap: round; }
+    .score-ring .bg { stroke: rgba(255,255,255,0.1); }
+    .score-ring .progress { stroke: var(--gold); stroke-dasharray: 502; stroke-dashoffset: 502; transition: stroke-dashoffset 1.5s ease-out; }
+    .score-text {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      text-align: center;
+    }
+    .score-num { font-size: 2.5rem; font-weight: 900; }
+    .score-label { font-size: 1rem; color: var(--muted); }
+
+    .badge { font-size: 1.5rem; font-weight: 700; text-align: center; padding: 1rem; border-radius: 12px; background: rgba(0,0,0,0.2); width: 100%; }
+    
+    .stats-row { display: flex; gap: 1rem; width: 100%; flex-wrap: wrap; justify-content: center; }
+    .stat-box { background: rgba(0,0,0,0.2); padding: 1rem; border-radius: 12px; text-align: center; min-width: 100px; flex: 1; }
+    .stat-box .num { font-size: 1.5rem; font-weight: bold; color: var(--light); }
+
+    /* Review Section */
+    .review-section { width: 100%; }
+    .review-toggle { background: var(--primary-mid); color: white; width: 100%; padding: 1rem; border: none; border-radius: 8px; cursor: pointer; font-size: 1.1rem; display: flex; justify-content: space-between; align-items: center; }
+    .review-content { display: none; padding: 1rem 0; gap: 1rem; flex-direction: column; }
+    .review-item { background: rgba(0,0,0,0.2); padding: 1rem; border-radius: 8px; border-right: 4px solid var(--muted); }
+    .review-item.correct { border-color: var(--success); }
+    .review-item.wrong { border-color: var(--danger); }
+    .review-item.skipped { border-color: var(--muted); opacity: 0.7; }
+    .review-item.manual { border-color: var(--gold); }
+    .review-item p { margin: 0.5rem 0; }
+    .correct-ans { color: var(--success); font-size: 0.9rem; }
+
+    /* ── Ahmed Eid Message Card ── */
+    .ahmed-message-card {
+      background: linear-gradient(145deg, var(--card), var(--primary));
+      border: 1px solid rgba(243, 156, 18, 0.3);
+      border-radius: 16px;
+      padding: 2.5rem;
+      position: relative;
+      margin-top: 2rem;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+      animation: slideUpFade 1s ease-out 0.5s both;
+      text-align: right;
+    }
+    .msg-quote-mark { position: absolute; top: 10px; left: 20px; font-size: 5rem; color: rgba(243, 156, 18, 0.15); font-family: serif; line-height: 1; }
+    .msg-greeting { font-size: 1.4rem; font-weight: 700; color: var(--gold); margin-bottom: 1.5rem; }
+    .msg-body p { margin-bottom: 1.2rem; font-size: 1.05rem; line-height: 1.8; color: #ecf0f1; }
+    .msg-points { margin: 1.5rem 0; padding-right: 1rem; border-right: 2px solid rgba(93, 173, 226, 0.3); }
+    .msg-point { margin-bottom: 1rem; line-height: 1.6; opacity: 0; animation: fadeInRight 0.5s ease-out forwards; }
+    .msg-point:nth-child(1) { animation-delay: 1.0s; }
+    .msg-point:nth-child(2) { animation-delay: 1.2s; }
+    .msg-point:nth-child(3) { animation-delay: 1.4s; }
+    .msg-point:nth-child(4) { animation-delay: 1.6s; }
+    .msg-point:nth-child(5) { animation-delay: 1.8s; }
+    .mp-num { font-weight: 700; color: var(--light); display: inline-block; margin-left: 0.3rem; }
+    .msg-dua { font-weight: 700; color: var(--gold); text-align: center; margin-top: 2rem; font-size: 1.2rem; }
+    .msg-signature { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid rgba(236, 240, 241, 0.1); text-align: left; color: var(--muted); font-family: var(--font-code); }
+
+    @keyframes slideUpFade { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes fadeInRight { from { transform: translateX(20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+    /* Utility */
+    .signature-footer { text-align: center; padding: 2rem; color: var(--muted); font-family: var(--font-code); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+
+  <!-- Background Particles Container -->
+  <div class="bg-particles" id="particles"></div>
+
+  <!-- SCREEN 1: Welcome -->
+  <div id="screen1" class="screen active">
+    <div class="glass-card" style="text-align: center; margin-top: 5vh;">
+      <div class="hero-badge">Eng. Ahmed Eid | أحمد عيد</div>
+      <div class="hero-icon">🎓</div>
+      <h1 style="color: var(--light);">امتحان إنترنت الأشياء والأنظمة المدمجة</h1>
+      <h3 style="color: var(--muted);" id="typingText"></h3>
+      
+      <div class="hero-stats">
+        <span id="heroQuestionsCount">📋 جاري التحميل...</span>
+        <span>⏱ غير مقيد</span>
+        <span>💻 IoT & Embedded</span>
+      </div>
+
+      <div class="name-card">
+        <label>اكتب اسمك الأول عشان يبقى الامتحان باسمك 🤍</label>
+        <input type="text" id="studentName" placeholder="اسمك هنا..." autocomplete="off" maxlength="40" />
+        <button id="startBtn" class="btn" onclick="startExam()">ابدأ الامتحان ←</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: Exam -->
+  <div id="screen2" class="screen">
+    <div class="top-bar">
+      <div><strong>Eng. Ahmed Eid</strong></div>
+      <div>IoT & Embedded</div>
+      <div style="color: var(--gold); font-weight: bold;"><span id="answeredCount">0</span> / <span id="totalNavCount">0</span> مجاب</div>
+      <div class="progress-container"><div class="progress-bar" id="progressBar"></div></div>
+    </div>
+
+    <div class="question-list" id="questionsContainer">
+      <!-- Questions injected via JS -->
+    </div>
+
+    <div class="submit-container">
+      <button id="submitBtn" class="btn" onclick="showConfirmModal()">📤 سلّم الامتحان</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: Results -->
+  <div id="screen3" class="screen">
+    <div class="results-container">
+      
+      <div class="glass-card" style="display: flex; flex-direction: column; align-items: center;">
+        <h2 style="color: var(--light);">نتيجة الامتحان</h2>
+        
+        <div class="score-ring-wrap">
+          <svg class="score-ring" viewBox="0 0 200 200">
+            <circle class="bg" cx="100" cy="100" r="80"></circle>
+            <circle class="progress" id="scoreRingProgress" cx="100" cy="100" r="80"></circle>
+          </svg>
+          <div class="score-text">
+            <div class="score-num"><span id="scoreValue">0</span>%</div>
+            <div class="score-label" id="scoreFraction">0 من 0</div>
+          </div>
+        </div>
+
+        <div class="badge" id="performanceBadge" style="margin-top: 1.5rem;">جاري الحساب...</div>
+
+        <div class="stats-row" style="margin-top: 1.5rem;">
+          <div class="stat-box"><div class="num" id="statAnswered">0</div><div>أجبت</div></div>
+          <div class="stat-box"><div class="num" id="statCorrect" style="color: var(--success);">0</div><div>صح (آلي)</div></div>
+          <div class="stat-box"><div class="num" id="statWrong" style="color: var(--danger);">0</div><div>خطأ (آلي)</div></div>
+          <div class="stat-box"><div class="num" id="statManual" style="color: var(--gold);">0</div><div>مراجعة مقالي</div></div>
+          <div class="stat-box"><div class="num" id="statSkipped" style="color: var(--muted);">0</div><div>تركت</div></div>
+        </div>
+      </div>
+
+      <div class="review-section glass-card" style="padding: 1rem;">
+        <button class="review-toggle" onclick="toggleReview()">▼ مراجعة إجاباتك</button>
+        <div class="review-content" id="reviewContainer">
+          <!-- Review injected via JS -->
+        </div>
+      </div>
+
+      <!-- Ahmed Eid Message -->
+      <div class="ahmed-message-card">
+        <div class="msg-quote-mark">"</div>
+        <div class="msg-greeting">بص يا <span id="msgStudentName"></span> 👋</div>
+        <div class="msg-body">
+          <p>يمكن إحنا مش عارفين بعض بشكل شخصي، بس أنا حاسس إني فاهم جزء من اللي ممكن تكون بتمر بيه، لأن كلنا بنعدي بفترات ضغط وتعب نفسي حتى لو محدش شايف ده.</p>
+          <p>أنا أحمد عيد، ويمكن تكون عارفني من ملخصات قسم IT، بس بعيد عن الدراسة والكلام ده… أنا زيك إنسان عادي جدًا، بغلط، بتعب، وبحاول أقف على رجلي كل مرة الدنيا تضغط عليّ.</p>
+          <p>حابب أقولك شوية حاجات من القلب، يمكن تفرق معاك:</p>
+      
+          <div class="msg-points">
+            <div class="msg-point"><span class="mp-num">أولًا:</span> لو أنت شغال أو بتذاكر أو حتى بتحاول تظبط حياتك، فطبيعي جدًا تحس إنك تايه أو مضغوط. مش لازم تكون طول الوقت قوي. عادي تتعب… بس المهم متستسلمش.</div>
+            <div class="msg-point"><span class="mp-num">ثانيًا:</span> متقارنش نفسك بحد. كل واحد ليه طريقه وتوقيته. يمكن غيرك باين ناجح دلوقتي، بس أنت كمان ليك وقتك وهتوصل بطريقتك.</div>
+            <div class="msg-point"><span class="mp-num">ثالثًا:</span> لو في مشاكل في حياتك مأثرة عليك—سواء أهل، شغل، صحاب—حاول متكتمش كل حاجة جواك. حتى لو مفيش حد معين تكلمه، حاول تفضفض لنفسك، اكتب، أو حتى خد وقت لوحدك تفكر بهدوء.</div>
+            <div class="msg-point"><span class="mp-num">رابعًا:</span> خلي بالك من نفسك… نفسيًا قبل أي حاجة. صحتك النفسية مش رفاهية. لما تبقى كويس من جواك، كل حاجة حواليك هتبدأ تتحسن تدريجي.</div>
+            <div class="msg-point"><span class="mp-num">خامسًا:</span> متجلدش نفسك على كل غلطة. إحنا بنتعلم من الغلط، مش بننتهي بسببه.</div>
+          </div>
+      
+          <p class="msg-closing">وأخيرًا: أنا مش بقولك الكلام ده من باب النصيحة وخلاص… أنا بقولك كواحد حاسس بيك. ولو حسيت في يوم إنك لوحدك، افتكر إن في ناس زيي ممكن تكون مش قريبة منك، بس بتتمنى لك الخير بجد.</p>
+          <p class="msg-final">خدها خطوة خطوة… يوم بيوم… وهتوصل، حتى لو الطريق باين صعب دلوقتي.</p>
+          <p class="msg-dua">وربنا يريح قلبك ويوفقك في اللي جاي 🤍</p>
+        </div>
+        <div class="msg-signature"><span>— Eng. Ahmed Eid | أحمد عيد</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="confirmModal">
+    <div class="modal-card">
+      <h3 style="color: var(--gold);">⚠️ هل أنت متأكد؟</h3>
+      <p>عايز تسلّم الامتحان؟ لو في أسئلة فاضية مش هتتحسبلك، بس اللي أجبته هيتحسب.</p>
+      <div class="modal-btns">
+        <button class="btn-confirm" onclick="executeSubmit()">تأكيد ✓</button>
+        <button class="btn-cancel" onclick="closeConfirmModal()">ارجع للمراجعة ←</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="signature-footer">Eng. Ahmed Eid | أحمد عيد</div>
+
+  <script>
+    // ── Generate Background Particles ──
+    const particlesContainer = document.getElementById('particles');
+    for(let i=0; i<15; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      const size = Math.random() * 40 + 10;
+      p.style.width = size + 'px';
+      p.style.height = size + 'px';
+      p.style.left = Math.random() * 100 + 'vw';
+      p.style.animationDuration = (Math.random() * 10 + 10) + 's';
+      p.style.animationDelay = (Math.random() * 5) + 's';
+      particlesContainer.appendChild(p);
+    }
+
+    // ── Typewriter Effect ──
+    const text = "استعد، ركز، وأثبت إنك قادر ✨";
+    let i = 0;
+    function typeWriter() {
+      if (i < text.length) {
+        document.getElementById("typingText").innerHTML += text.charAt(i);
+        i++;
+        setTimeout(typeWriter, 50);
+      }
+    }
+    setTimeout(typeWriter, 800);
+
+    // ── 125 Exam Questions (Curricular & Technical Only) ──
+    const questions = [
+      // --- Tutorial 1 ---
+      { type: 'mcq', lang: 'ltr', text: `IoT stands for:`, options: [`Internet of Tools`, `Internet of Things`, `International Online Technology`, `Integrated Operating Transmission`], correct: `Internet of Things` },
+      { type: 'mcq', lang: 'ltr', text: `Which statement best describes IoT?`, options: [`A network only for computers`, `A network of physical devices connected to the internet to collect/exchange data`, `A collection of websites hosted online`, `A method for faster typing on phones`], correct: `A network of physical devices connected to the internet to collect/exchange data` },
+      { type: 'mcq', lang: 'ltr', text: `Which of the following can be considered an IoT "Thing"?`, options: [`A notebook paper`, `A standard chair`, `A temperature sensor device connected to a network`, `A pencil`], correct: `A temperature sensor device connected to a network` },
+      { type: 'mcq', lang: 'ltr', text: `Which of the following is an actuator?`, options: [`Soil moisture sensor`, `Gas sensor`, `Relay module`, `Thermometer`], correct: `Relay module` },
+      { type: 'mcq', lang: 'ltr', text: `The main job of a sensor is to:`, options: [`Store data in the cloud`, `Measure/collect data from the environment`, `Display data on the mobile screen`, `Turn devices on and off`], correct: `Measure/collect data from the environment` },
+      { type: 'mcq', lang: 'ltr', text: `The main job of an actuator is to:`, options: [`Measure temperature`, `Collect data`, `Perform an action based on a command`, `Encrypt the cloud database`], correct: `Perform an action based on a command` },
+      { type: 'mcq', lang: 'ltr', text: `In a typical IoT system, where is data commonly stored?`, options: [`Only inside the sensor`, `In the cloud or server system`, `In the user interface only`, `Only inside the actuator`], correct: `In the cloud or server system` },
+      { type: 'mcq', lang: 'ltr', text: `Which component mainly allows the user to monitor and control the IoT system?`, options: [`User interface (mobile/web app)`, `Sensor`, `Motor`, `Battery`], correct: `User interface (mobile/web app)` },
+      { type: 'mcq', lang: 'ltr', text: `Which of the following is the correct IoT system order?`, options: [`User Interface -> Analytics -> Cloud -> Gateway -> Device`, `Device -> Gateway -> Cloud -> Analytics -> User Interface`, `Cloud -> Device -> Analytics -> Gateway -> User Interface`, `Gateway -> Cloud -> User Interface -> Device -> Analytics`], correct: `Device -> Gateway -> Cloud -> Analytics -> User Interface` },
+      { type: 'mcq', lang: 'ltr', text: `Smart irrigation systems mainly depend on sensing:`, options: [`Soil moisture`, `Car speed`, `Screen brightness`, `Printer temperature`], correct: `Soil moisture` },
+      { type: 'mcq', lang: 'ltr', text: `Smart parking systems are mainly used to:`, options: [`Increase phone battery life`, `Help drivers find free parking spaces`, `Measure air humidity only`, `Print parking tickets automatically without sensors`], correct: `Help drivers find free parking spaces` },
+      { type: 'mcq', lang: 'ltr', text: `Air pollution monitoring IoT systems mainly collect:`, options: [`Heart rate values`, `Soil moisture values`, `Air quality/gas level readings`, `Car engine RPM`], correct: `Air quality/gas level readings` },
+      { type: 'mcq', lang: 'ltr', text: `An important advantage of IoT in healthcare is:`, options: [`Less need for sensors`, `Remote monitoring and faster response`, `No need for internet connection`, `Reducing the use of hospitals completely`], correct: `Remote monitoring and faster response` },
+      { type: 'mcq', lang: 'ltr', text: `"Connectivity" in IoT refers to:`, options: [`The size of the device`, `How devices communicate and send data`, `The color of the sensor`, `The temperature of the cloud`], correct: `How devices communicate and send data` },
+      { type: 'mcq', lang: 'ltr', text: `The phrase "Any device, anywhere, anytime" means:`, options: [`IoT works only indoors`, `IoT can be applied across many devices and locations`, `IoT works only with computers`, `IoT must use only one network type`], correct: `IoT can be applied across many devices and locations` },
+      
+      // --- Tutorial 2 ---
+      { type: 'mcq', lang: 'ltr', text: `The IoT layer responsible for collecting data from the physical world is the:`, options: [`Application Layer`, `Processing Layer`, `Network Layer`, `Perception (Sensor) Layer`], correct: `Perception (Sensor) Layer` },
+      { type: 'mcq', lang: 'ltr', text: `The IoT layer responsible for transmitting data between devices and servers is the:`, options: [`Perception Layer`, `Application Layer`, `Network (Transport) Layer`, `Sensor Layer`], correct: `Network (Transport) Layer` },
+      { type: 'mcq', lang: 'ltr', text: `The IoT layer responsible for storing and analyzing data is the:`, options: [`Network Layer`, `Data Processing Layer`, `Application Layer`, `Perception Layer`], correct: `Data Processing Layer` },
+      { type: 'mcq', lang: 'ltr', text: `The IoT layer that provides dashboards and mobile apps is the:`, options: [`Application Layer`, `Processing Layer`, `Network Layer`, `Perception Layer`], correct: `Application Layer` },
+      { type: 'mcq', lang: 'ltr', text: `A device that measures temperature is a:`, options: [`Actuator`, `Sensor`, `Platform`, `Router`], correct: `Sensor` },
+      { type: 'mcq', lang: 'ltr', text: `A device that turns a motor ON/OFF is a:`, options: [`Sensor`, `Database`, `Actuator`, `Protocol`], correct: `Actuator` },
+      { type: 'mcq', lang: 'ltr', text: `Which of the following is an example of an actuator?`, options: [`Humidity sensor`, `Proximity sensor`, `Gas sensor`, `Valve`], correct: `Valve` },
+      { type: 'mcq', lang: 'ltr', text: `Which of the following is best for short-range communication with low power?`, options: [`4G/5G`, `Bluetooth`, `Ethernet`, `Satellite`], correct: `Bluetooth` },
+      { type: 'mcq', lang: 'ltr', text: `Which network is most suitable for long-range, low-power, small data transmission?`, options: [`Wi-Fi`, `Bluetooth`, `LoRa/NB-IoT`, `HDMI`], correct: `LoRa/NB-IoT` },
+      { type: 'mcq', lang: 'ltr', text: `Which statement best describes real-time (hot) processing?`, options: [`Data is stored for months before analysis`, `Decisions must happen quickly after data arrives`, `Data is never stored`, `Data is always processed once per year`], correct: `Decisions must happen quickly after data arrives` },
+      { type: 'mcq', lang: 'ltr', text: `Which statement best describes batch (cold) processing?`, options: [`Immediate alarms and fast actions`, `Only used for emergency systems`, `Analysis happens later using stored data`, `Requires no storage`], correct: `Analysis happens later using stored data` },
+      { type: 'mcq', lang: 'ltr', text: `Arduino is best described as a:`, options: [`Microprocessor-based computer board`, `Microcontroller-based board`, `Cloud platform`, `Network router`], correct: `Microcontroller-based board` },
+      { type: 'mcq', lang: 'ltr', text: `Raspberry Pi is best described as a:`, options: [`Microcontroller board with no OS`, `Sensor module`, `Microprocessor-based board that can run an OS`, `Actuator controller only`], correct: `Microprocessor-based board that can run an OS` },
+      { type: 'mcq', lang: 'ltr', text: `Compared to microprocessors, microcontrollers are usually:`, options: [`More expensive and faster`, `Cheaper and designed for specific control tasks`, `Only used in laptops`, `Not used in IoT`], correct: `Cheaper and designed for specific control tasks` },
+      { type: 'mcq', lang: 'ltr', text: `A main IoT challenge for battery-powered devices is:`, options: [`Screen brightness`, `Power consumption`, `Keyboard size`, `Speaker volume`], correct: `Power consumption` },
+      { type: 'mcq', lang: 'ltr', text: `A main IoT challenge because many devices generate continuous data is:`, options: [`Big Data`, `Small Data`, `No Data`, `Data deletion only`], correct: `Big Data` },
+      { type: 'mcq', lang: 'ltr', text: `Security in IoT is important mainly because:`, options: [`IoT devices never connect to the internet`, `IoT devices can be accessed or controlled by attackers if unprotected`, `IoT devices cannot store data`, `IoT devices do not control anything physical`], correct: `IoT devices can be accessed or controlled by attackers if unprotected` },
+      { type: 'mcq', lang: 'ltr', text: `An IoT platform is mainly used to:`, options: [`Replace sensors completely`, `Provide services like device management, storage, dashboards, and integration`, `Only provide batteries`, `Only provide cables`], correct: `Provide services like device management, storage, dashboards, and integration` },
+      { type: 'mcq', lang: 'ltr', text: `The correct IoT loop is:`, options: [`Act -> Sense -> Ignore`, `Sense -> Decide -> Act`, `Store -> Delete -> Repeat`, `Download -> Print -> Share`], correct: `Sense -> Decide -> Act` },
+      { type: 'mcq', lang: 'ltr', text: `In IoT, the "Application Layer" mainly focuses on:`, options: [`Physical measurement only`, `Internet cables only`, `User access, visualization, and control`, `Sensor manufacturing`], correct: `User access, visualization, and control` },
+
+      // --- Tutorial 3 ---
+      { type: 'mcq', lang: 'ltr', text: `Which statement BEST describes a sensor?`, options: [`A device that changes the environment`, `A device that measures the environment and outputs data`, `A device that stores data only`, `A device that connects to Wi-Fi only`], correct: `A device that measures the environment and outputs data` },
+      { type: 'mcq', lang: 'ltr', text: `Which component converts a continuous real-world signal into numbers a microcontroller can process?`, options: [`DAC`, `ADC`, `UART`, `PWM`], correct: `ADC` },
+      { type: 'mcq', lang: 'ltr', text: `Which of the following is an actuator?`, options: [`Humidity sensor`, `Gas sensor`, `Motor`, `Temperature sensor`], correct: `Motor` },
+      { type: 'mcq', lang: 'ltr', text: `A smart sensor is "smart" mainly because it can:`, options: [`Only measure, nothing else`, `Measure and always needs a PC to work`, `Measure and do extra functions like processing/communication`, `Only work with batteries`], correct: `Measure and do extra functions like processing/communication` },
+      { type: 'mcq', lang: 'ltr', text: `Which layer of IoT is most related to sensors and actuators?`, options: [`Application layer`, `Network layer`, `Perception (sensor) layer`, `Data processing layer`], correct: `Perception (sensor) layer` },
+      { type: 'mcq', lang: 'ltr', text: `The HC-SR04 ultrasonic sensor measures distance by:`, options: [`Detecting infrared light`, `Measuring reflected sound wave time`, `Measuring air humidity`, `Detecting magnetic fields`], correct: `Measuring reflected sound wave time` },
+      { type: 'mcq', lang: 'ltr', text: `HC-SR04 pins: TRIG is usually connected to:`, options: [`Arduino analog input`, `Arduino digital output`, `Arduino GND`, `Arduino VCC`], correct: `Arduino digital output` },
+      { type: 'mcq', lang: 'ltr', text: `HC-SR04 pins: ECHO is usually connected to:`, options: [`Arduino digital input`, `Arduino analog input`, `Arduino VCC`, `Arduino reset pin`], correct: `Arduino digital input` },
+      { type: 'mcq', lang: 'ltr', text: `PIR motion sensor (HC-SR501) output is typically:`, options: [`Analog value from 0 to 1023`, `Always HIGH`, `Digital: HIGH when motion detected, LOW otherwise`, `PWM signal`], correct: `Digital: HIGH when motion detected, LOW otherwise` },
+      { type: 'mcq', lang: 'ltr', text: `PIR sensors are most commonly used to detect:`, options: [`Distance to a wall`, `Human/animal motion in an area`, `Soil moisture`, `Gas concentration level`], correct: `Human/animal motion in an area` },
+      { type: 'mcq', lang: 'ltr', text: `Soil moisture sensor AOUT should connect to:`, options: [`Arduino digital pin`, `Arduino analog pin`, `Arduino power pin`, `Arduino clock pin`], correct: `Arduino analog pin` },
+      { type: 'mcq', lang: 'ltr', text: `Which sensor output gives a continuous level (not only ON/OFF)?`, options: [`Digital output only`, `Analog output (AOUT/AO)`, `GND pin`, `VCC pin`], correct: `Analog output (AOUT/AO)` },
+      { type: 'mcq', lang: 'ltr', text: `A temperature sensor with 1-Wire communication uses:`, options: [`Many data wires`, `Only one data line for communication`, `Only analog voltage output`, `Only Bluetooth`], correct: `Only one data line for communication` },
+      { type: 'mcq', lang: 'ltr', text: `A DHT sensor (temperature + humidity) usually outputs:`, options: [`Two separate analog voltages`, `One digital data signal pin`, `A PWM motor control signal`, `A speaker signal`], correct: `One digital data signal pin` },
+      { type: 'mcq', lang: 'ltr', text: `Which output is best if you want an "alarm only" when gas exceeds a limit?`, options: [`AO (Analog Output)`, `DO (Digital Output)`, `VCC`, `GND`], correct: `DO (Digital Output)` },
+      { type: 'mcq', lang: 'ltr', text: `Which output is best if you want to estimate gas concentration level (low/medium/high)?`, options: [`AO (Analog Output)`, `DO (Digital Output)`, `GND`, `TRIG`], correct: `AO (Analog Output)` },
+      { type: 'mcq', lang: 'ltr', text: `Which is the BEST match: "Distance measurement" - sensor type?`, options: [`PIR`, `Ultrasonic`, `DHT`, `Gas sensor`], correct: `Ultrasonic` },
+      { type: 'mcq', lang: 'ltr', text: `If a module has pins VCC, GND, DATA, it is most likely:`, options: [`A digital communication sensor module (like DHT or 1-Wire sensor)`, `A motor driver`, `A power supply`, `A relay only`], correct: `A digital communication sensor module (like DHT or 1-Wire sensor)` },
+      { type: 'mcq', lang: 'ltr', text: `A good design choice for a battery-powered farm sensor far away is:`, options: [`High-speed Wi-Fi + camera`, `Low power sensor + LPWAN (LoRa/NB-IoT)`, `HDMI connection`, `Desktop PC + Ethernet only`], correct: `Low power sensor + LPWAN (LoRa/NB-IoT)` },
+      { type: 'mcq', lang: 'ltr', text: `Which is an example of real-time (hot) processing in IoT?`, options: [`Weekly humidity trend report`, `Monthly energy bill analysis`, `Fire/smoke detection that triggers an alarm immediately`, `Saving data and analyzing it after one semester`], correct: `Fire/smoke detection that triggers an alarm immediately` },
+
+      // --- Tutorial 5 ---
+      { type: 'mcq', lang: 'ltr', text: `A "PORT" in ATmega16 is best described as:`, options: [`A timer mode`, `A group of 8 pins`, `A memory type`, `One single pin only`], correct: `A group of 8 pins` },
+      { type: 'mcq', lang: 'ltr', text: `In an 8-bit register, bit0 usually controls:`, options: [`pin0`, `pin7`, `ADC reference`, `the oscillator`], correct: `pin0` },
+      { type: 'mcq', lang: 'ltr', text: `Which value makes all bits = 1 for an 8-bit register?`, options: [`0xF0`, `0xFF`, `0x00`, `0x0F`], correct: `0xFF` },
+      { type: 'mcq', lang: 'ltr', text: `0xAA in binary equals:`, options: [`11110000`, `10101010`, `00001111`, `11001100`], correct: `10101010` },
+      { type: 'mcq', lang: 'ltr', text: `0x0F in 8-bit binary is:`, options: [`00001111`, `11111111`, `00011110`, `11110000`], correct: `00001111` },
+      { type: 'mcq', lang: 'ltr', text: `A floating input is dangerous because it:`, options: [`burns the MCU`, `always reads 1`, `may randomly read 0 or 1`, `always reads 0`], correct: `may randomly read 0 or 1` },
+      { type: 'mcq', lang: 'ltr', text: `The main role of a pull-up resistor is to:`, options: [`enable ADC`, `increase CPU speed`, `make input stable HIGH when not driven`, `make input always LOW`], correct: `make input stable HIGH when not driven` },
+      { type: 'mcq', lang: 'ltr', text: `In ATmega16, the register that controls direction of pins is:`, options: [`PORTx`, `DDRx`, `PINx`, `EEPROM`], correct: `DDRx` },
+      { type: 'mcq', lang: 'ltr', text: `DDRx bit = 0 means the pin is:`, options: [`UART mode`, `output`, `input`, `pull-up enabled`], correct: `input` },
+      { type: 'mcq', lang: 'ltr', text: `DDRx bit = 1 means the pin is:`, options: [`pull-up enabled`, `floating`, `output`, `input`], correct: `output` },
+      { type: 'mcq', lang: 'ltr', text: `If DDRA = 0x00, then Port A pins are:`, options: [`all LOW`, `all outputs`, `all inputs`, `all HIGH`], correct: `all inputs` },
+      { type: 'mcq', lang: 'ltr', text: `If DDRB = 0xFF, then Port B pins are:`, options: [`floating`, `all outputs`, `ADC inputs only`, `all inputs`], correct: `all outputs` },
+      { type: 'mcq', lang: 'ltr', text: `DDRB = 0b00001111 means:`, options: [`PB0..PB3 outputs, PB4..PB7 inputs`, `all inputs`, `PB0..PB3 inputs, PB4..PB7 outputs`, `all outputs`], correct: `PB0..PB3 outputs, PB4..PB7 inputs` },
+      { type: 'mcq', lang: 'ltr', text: `PORTx has two meanings depending on DDRx. This statement is:`, options: [`Only for ADC pins`, `False`, `Only for Port A`, `True`], correct: `True` },
+      { type: 'mcq', lang: 'ltr', text: `If a pin is OUTPUT (DDRx=1), writing PORTx bit = 1 makes the pin:`, options: [`input`, `LOW`, `floating`, `HIGH`], correct: `HIGH` },
+      { type: 'mcq', lang: 'ltr', text: `If a pin is OUTPUT (DDRx=1), writing PORTx bit = 0 makes the pin:`, options: [`pull-up ON`, `HIGH`, `LOW`, `input`], correct: `LOW` },
+      { type: 'mcq', lang: 'ltr', text: `If a pin is INPUT (DDRx=0), writing PORTx bit = 1 means:`, options: [`pull-up enabled`, `output HIGH`, `pull-up disabled`, `ADC enabled`], correct: `pull-up enabled` },
+      { type: 'mcq', lang: 'ltr', text: `If a pin is INPUT (DDRx=0), writing PORTx bit = 0 means:`, options: [`output HIGH`, `pull-up enabled`, `output LOW`, `pull-up disabled (may float)`], correct: `pull-up disabled (may float)` },
+      { type: 'mcq', lang: 'ltr', text: `The register used to read the actual pin state is:`, options: [`PORTx`, `DDRx`, `PINx`, `TCCR0`], correct: `PINx` },
+      { type: 'mcq', lang: 'ltr', text: `Correct typical sequence to read a button with pull-up:`, options: [`DDR=0 -> PORT=0 -> read PORT`, `DDR=1 -> PORT=1 -> read PIN`, `DDR=0 -> PORT=1 -> read PIN`, `DDR=1 -> PORT=0 -> read DDR`], correct: `DDR=0 -> PORT=1 -> read PIN` },
+      { type: 'mcq', lang: 'ltr', text: `If DDRB = 0x00 and PORTB = 0x00, Port B pins are:`, options: [`inputs pull-up enabled`, `outputs HIGH`, `inputs floating`, `outputs LOW`], correct: `inputs floating` },
+      { type: 'mcq', lang: 'ltr', text: `If DDRB = 0x00 and PORTB = 0xFF, Port B pins are:`, options: [`floating`, `outputs HIGH`, `inputs with pull-ups enabled`, `outputs LOW`], correct: `inputs with pull-ups enabled` },
+      { type: 'mcq', lang: 'ltr', text: `If DDRC = 0xFF and PORTC = 0x11, which pins are HIGH?`, options: [`PC7 and PC4`, `PC0 and PC4`, `PC1 and PC0`, `all pins`], correct: `PC0 and PC4` },
+      { type: 'mcq', lang: 'ltr', text: `Which code sets PA0 as input?`, options: [`PORTA = (1<<0);`, `DDRA &= ~(1<<0);`, `DDRA = (1<<0);`, `PINA |= (1<<0);`], correct: `DDRA &= ~(1<<0);` },
+      { type: 'mcq', lang: 'ltr', text: `Which code enables pull-up on PA0 (PA0 is input)?`, options: [`PINA |= (1<<0);`, `DDRA &= ~(1<<0);`, `PORTA |= (1<<0);`, `PORTA &= ~(1<<0);`], correct: `PORTA |= (1<<0);` },
+      { type: 'mcq', lang: 'ltr', text: `Which expression correctly reads only bit0 from PINA as 0/1?`, options: [`b = DDRA & 1;`, `b = (PINA >> 0) & 1;`, `b = PINA;`, `b = PORTA & 1;`], correct: `b = (PINA >> 0) & 1;` },
+      { type: 'mcq', lang: 'ltr', text: `Setting only PC4 as output is best done by:`, options: [`DDRC = 0x00;`, `DDRC |= (1<<4);`, `PORTC |= (1<<4);`, `DDRC = 0xFF;`], correct: `DDRC |= (1<<4);` },
+      { type: 'mcq', lang: 'ltr', text: `Making PC4 HIGH (after it is output) is done by:`, options: [`DDRC &= ~(1<<4);`, `PORTC |= (1<<4);`, `PINC |= (1<<4);`, `PORTC &= ~(1<<4);`], correct: `PORTC |= (1<<4);` },
+      { type: 'mcq', lang: 'ltr', text: `When you want to change one pin only without affecting others, you should use:`, options: [`only binary values`, `bitwise operations (set/clear with masks)`, `direct assignment PORTx = value always`, `only hex values`], correct: `bitwise operations (set/clear with masks)` },
+      { type: 'mcq', lang: 'ltr', text: `Which statement is correct?`, options: [`Read inputs from DDRx`, `Read inputs from EEPROM`, `Read inputs from PORTx`, `Read inputs from PINx`], correct: `Read inputs from PINx` },
+
+      // --- Essay Questions (40 Questions - Strictly Curricular) ---
+      { type: 'essay', lang: 'ltr', text: `What is the standard definition of IoT?`, correct: `A network of physical devices connected to the internet to collect and exchange data.` },
+      { type: 'essay', lang: 'rtl', text: `اذكر ثلاثة أمثلة على استخدامات إنترنت الأشياء في حياتنا اليومية.`, correct: `المنازل الذكية (Smart Homes)، الرعاية الصحية الذكية (Smart Healthcare)، الزراعة الذكية (Smart Agriculture).` },
+      { type: 'essay', lang: 'ltr', text: `Explain the difference between a Sensor and an Actuator.`, correct: `A sensor measures the environment and inputs data. An actuator receives commands to perform a physical action or movement.` },
+      { type: 'essay', lang: 'rtl', text: `اشرح وظيفة "طبقة الإدراك" (Perception Layer) في إنترنت الأشياء.`, correct: `هي الطبقة المسؤولة عن جمع البيانات من العالم المادي باستخدام الحساسات (Sensors).` },
+      { type: 'essay', lang: 'ltr', text: `What is the role of the Network (Transport) Layer in IoT architecture?`, correct: `It is responsible for transmitting data between IoT devices and servers/clouds using protocols like Wi-Fi, Bluetooth, or LoRa.` },
+      { type: 'essay', lang: 'rtl', text: `ما الفرق بين المعالجة اللحظية (Hot Processing) والمعالجة المتأخرة (Cold Processing)؟`, correct: `المعالجة اللحظية (Hot) تتطلب قرارات سريعة وفورية، بينما المعالجة المتأخرة (Cold) تعتمد على تخزين البيانات وتحليلها لاحقاً.` },
+      { type: 'essay', lang: 'ltr', text: `Mention three main challenges facing IoT systems today.`, correct: `Power consumption, Security, and Big Data management.` },
+      { type: 'essay', lang: 'rtl', text: `لماذا يعتبر استهلاك الطاقة (Power Consumption) تحدياً كبيراً في أجهزة إنترنت الأشياء؟`, correct: `لأن العديد من أجهزة وحساسات إنترنت الأشياء توضع في أماكن نائية وتعتمد على بطاريات يصعب استبدالها باستمرار.` },
+      { type: 'essay', lang: 'ltr', text: `Describe the standard IoT Loop (Sense -> Decide -> Act).`, correct: `Sense: Sensors collect data. Decide: Microcontroller/Cloud analyzes data. Act: Actuators perform the required action.` },
+      { type: 'essay', lang: 'rtl', text: `ما هي وظيفة ADC ولماذا نحتاجه مع الحساسات التناظرية؟`, correct: `يقوم بتحويل الإشارة التناظرية المستمرة (Analog) من الحساس إلى أرقام (Digital) ليتمكن المتحكم من معالجتها.` },
+      { type: 'essay', lang: 'ltr', text: `How does the HC-SR04 Ultrasonic sensor measure distance?`, correct: `By sending a sound wave (TRIG) and measuring the time it takes for the echo to bounce back (ECHO).` },
+      { type: 'essay', lang: 'rtl', text: `اذكر وظيفة الأطراف (VCC, GND, TRIG, ECHO) في حساس الموجات فوق الصوتية.`, correct: `VCC: طاقة، GND: أرضي، TRIG: إرسال نبضة الصوت، ECHO: استقبال صدى الصوت.` },
+      { type: 'essay', lang: 'ltr', text: `What is the primary use of a PIR motion sensor?`, correct: `To detect human or animal motion in a specific area using infrared heat detection.` },
+      { type: 'essay', lang: 'rtl', text: `ما الفرق بين الإشارة الرقمية والتناظرية المستخرجة من حساس الغاز أو التربة؟`, correct: `الرقمية (DO): تعطي حالة واحدة (موجود/غير موجود). التناظرية (AO): تعطي قيمة متدرجة لمستوى التركيز.` },
+      { type: 'essay', lang: 'ltr', text: `Explain what is meant by a "Smart Sensor".`, correct: `A sensor that not only measures data but also has built-in processing and communication capabilities.` },
+      { type: 'essay', lang: 'rtl', text: `ما هي وظيفة موديول الاتصال (Communication Module) في أي عقدة ذكية (Smart Node)؟`, correct: `نقل البيانات المجمعة والمعالجة من العقدة الذكية إلى الشبكة أو السحابة.` },
+      { type: 'essay', lang: 'ltr', text: `Why do we need Edge Computing in some IoT applications?`, correct: `To process data locally, which saves bandwidth, reduces latency/delay, and allows offline operation.` },
+      { type: 'essay', lang: 'rtl', text: `ماذا يعني مصطلح "Big Data" في سياق إنترنت الأشياء؟`, correct: `الكميات الهائلة والمستمرة من البيانات التي تولدها الأجهزة والتي تحتاج لمساحات تخزين ضخمة وتقنيات تحليل متقدمة.` },
+      { type: 'essay', lang: 'ltr', text: `What does the "PORT" represent in an ATmega16 microcontroller?`, correct: `A group of 8 pins that can be programmed together as input or output.` },
+      { type: 'essay', lang: 'rtl', text: `ما هي وظيفة المسجل DDRx في متحكم ATmega16؟`, correct: `يحدد اتجاه الأطراف؛ (1) تعني خرج Output، و (0) تعني دخل Input.` },
+      { type: 'essay', lang: 'ltr', text: `Explain the difference between PORTx and PINx registers.`, correct: `PORTx is used to output HIGH/LOW or enable pull-up. PINx is used to read the actual input state of the pins.` },
+      { type: 'essay', lang: 'rtl', text: `ماذا يحدث إذا كان طرف المتحكم يعمل كمدخل ولكنه "عائم" (Floating)؟`, correct: `سوف يقرأ قيماً عشوائية (تتأرجح بين 0 و 1) بسبب التداخل الكهرومغناطيسي، مما يسبب أخطاء في النظام.` },
+      { type: 'essay', lang: 'ltr', text: `What is the purpose of enabling an internal Pull-up resistor on an input pin?`, correct: `To keep the input pin at a stable HIGH state when it is not connected to any external signal, preventing it from floating.` },
+      { type: 'essay', lang: 'rtl', text: `اكتب كوداً برمجياً لضبط الطرف الأول (Pin 0) في PORTA كخرج (Output).`, correct: `DDRA |= (1<<0);` },
+      { type: 'essay', lang: 'ltr', text: `Write a C statement to set PC4 to HIGH without affecting other pins.`, correct: `PORTC |= (1<<4);` },
+      { type: 'essay', lang: 'rtl', text: `اشرح كيف يمكن قراءة حالة زر متصل بالطرف PB3 باستخدام المسجل PINB.`, correct: `يتم قراءته عن طريق عزل البت الثالث: b = (PINB >> 3) & 1;` },
+      { type: 'essay', lang: 'ltr', text: `What happens to the pins when you set DDRA = 0xFF and PORTA = 0xAA?`, correct: `All Port A pins become outputs. They output the binary pattern 10101010 (even pins HIGH, odd pins LOW).` },
+      { type: 'essay', lang: 'rtl', text: `لماذا نستخدم العمليات على مستوى البتات (Bitwise operations) بدلاً من كتابة قيم مباشرة للمسجلات؟`, correct: `لتغيير حالة طرف واحد (Pin) محدد دون تغيير أو التأثير على حالة باقي الأطراف في نفس المسجل.` },
+      { type: 'essay', lang: 'ltr', text: `Mention one advantage of using microcontrollers over microprocessors in simple IoT end-nodes.`, correct: `Microcontrollers are cheaper, consume significantly less power, and are self-contained for specific control tasks.` },
+      { type: 'essay', lang: 'rtl', text: `ما هو الغرض الأساسي من استخدام السحابة (Cloud) في أنظمة إنترنت الأشياء؟`, correct: `تخزين البيانات الضخمة، إجراء التحليلات المتقدمة، وتوفير واجهة للمستخدم للمراقبة والتحكم.` },
+      { type: 'essay', lang: 'ltr', text: `How can IoT improve the agricultural sector (Smart Farming)?`, correct: `By monitoring soil moisture and temperature to automate irrigation, which saves water and improves crop yields.` },
+      { type: 'essay', lang: 'rtl', text: `اشرح كيف يساهم إنترنت الأشياء في تطوير الرعاية الصحية (Smart Healthcare).`, correct: `من خلال المراقبة عن بعد للحالة الصحية للمرضى باستخدام حساسات حيوية وإرسال إنذارات سريعة للأطباء في حالات الطوارئ.` },
+      { type: 'essay', lang: 'ltr', text: `What is the difference between Wi-Fi and LoRaWAN in terms of range and power consumption?`, correct: `Wi-Fi has a short range and high power consumption. LoRaWAN has a very long range and very low power consumption.` },
+      { type: 'essay', lang: 'rtl', text: `لماذا نعتبر أن أمان البيانات (Security) هو أحد أخطر التحديات في إنترنت الأشياء؟`, correct: `لأن اختراق أجهزة إنترنت الأشياء يمكن أن يؤدي للتحكم في أنظمة مادية حقيقية (مثل فتح أبواب أو إيقاف آلات) أو سرقة بيانات شخصية.` },
+      { type: 'essay', lang: 'ltr', text: `Explain the function of a Relay module in an IoT system.`, correct: `It acts as an electronic switch that allows a low-voltage microcontroller to safely control high-voltage/high-power devices.` },
+      { type: 'essay', lang: 'rtl', text: `ما هو دور البوابة (Gateway) في هيكلية إنترنت الأشياء؟`, correct: `تعمل كجسر يربط بين شبكة الحساسات المحلية (Perception Layer) وبين الإنترنت والسحابة (Cloud Layer).` },
+      { type: 'essay', lang: 'ltr', text: `Why is it important to define pins as outputs before writing HIGH or LOW to them?`, correct: `Because writing HIGH to an input pin simply enables the internal pull-up resistor, it does not provide a strong 5V output.` },
+      { type: 'essay', lang: 'rtl', text: `ماذا تعني القيمة 0x0F باللغة الثنائية وكيف تؤثر على مسجل الاتجاه DDRx؟`, correct: `تعني بالثنائي 00001111، وتجعل أول 4 أطراف (Pin0 إلى Pin3) مخارج، والـ 4 أطراف المتبقية مداخل.` },
+      { type: 'essay', lang: 'rtl', text: `اذكر الاستخدام الأساسي لحساس DHT.`, correct: `قياس درجة حرارة الهواء ونسبة الرطوبة وإرسالهما معاً في إشارة رقمية واحدة.` },
+      { type: 'essay', lang: 'ltr', text: `Write a C code snippet to configure Port B as output and set all its pins to HIGH.`, correct: `DDRB = 0xFF; PORTB = 0xFF;` }
+    ];
+
+    const state = {
+      studentName: '',
+      answers: new Array(questions.length).fill(null),
+      correctAnswers: questions.map(q => q.correct)
+    };
+
+    // ── Render Questions ──
+    function initExam() {
+      // Dynamic Total Counts
+      document.getElementById('heroQuestionsCount').innerText = `📋 ${questions.length} سؤال`;
+      document.getElementById('totalNavCount').innerText = questions.length;
+
+      const container = document.getElementById('questionsContainer');
+      questions.forEach((q, index) => {
+        const card = document.createElement('div');
+        card.className = 'q-card';
+        card.id = `qcard_${index}`;
+        
+        let icon = '🔢';
+        if(q.type === 'tf') icon = '⚖️';
+        if(q.type === 'fill') icon = '✍️';
+        if(q.type === 'essay') icon = '📝';
+
+        let html = `
+          <div class="q-badge">
+            <span class="q-num">${(index + 1).toString().padStart(3, '0')}</span>
+            <span class="q-type-icon">${icon}</span>
+          </div>
+        `;
+        
+        // Handle code blocks in text
+        let qText = q.text;
+        if(qText.includes('\n')) {
+          const parts = qText.split('\n');
+          qText = parts[0] + `<span class="q-code">${parts.slice(1).join('\n')}</span>`;
+        }
+
+        html += `<div class="q-text ${q.lang === 'ltr' ? 'ltr' : ''}">${qText}</div>`;
+
+        if (q.type === 'mcq') {
+          html += `<div class="mcq-options">`;
+          const letters = ['A', 'B', 'C', 'D'];
+          q.options.forEach((opt, oIdx) => {
+            html += `
+              <label class="mcq-option ${q.lang === 'ltr' ? 'ltr' : ''}" onclick="selectOption(${index}, this, '${opt.replace(/'/g, "\\'")}')">
+                <span class="opt-letter">${letters[oIdx]}</span>
+                <span class="opt-text">${opt}</span>
+                <span class="opt-check">✓</span>
+              </label>
+            `;
+          });
+          html += `</div>`;
+        } 
+        else if (q.type === 'tf') {
+          html += `
+            <div class="tf-group">
+              <button class="tf-btn" data-val="true" onclick="selectTF(${index}, this, 'true')">✅ صح / True</button>
+              <button class="tf-btn" data-val="false" onclick="selectTF(${index}, this, 'false')">❌ خطأ / False</button>
+            </div>
+          `;
+        }
+        else if (q.type === 'fill') {
+          html += `<input type="text" class="${q.lang === 'ltr' ? 'ltr' : ''}" style="${q.lang === 'ltr' ? 'direction:ltr; text-align:left;' : ''}" placeholder="اكتب الإجابة..." oninput="handleInput(${index}, this.value)">`;
+        }
+        else if (q.type === 'essay') {
+          html += `<textarea placeholder="اكتب إجابتك هنا..." oninput="handleInput(${index}, this.value)"></textarea>`;
+        }
+
+        card.innerHTML = html;
+        container.appendChild(card);
+      });
+    }
+
+    // ── Interactions ──
+    function selectOption(qIndex, element, value) {
+      const parent = element.parentElement;
+      parent.querySelectorAll('.mcq-option').forEach(el => el.classList.remove('selected'));
+      element.classList.add('selected');
+      updateAnswer(qIndex, value);
+    }
+
+    function selectTF(qIndex, element, value) {
+      const parent = element.parentElement;
+      parent.querySelectorAll('.tf-btn').forEach(el => el.classList.remove('selected'));
+      element.classList.add('selected');
+      updateAnswer(qIndex, value);
+    }
+
+    function handleInput(qIndex, value) {
+      updateAnswer(qIndex, value);
+    }
+
+    function updateAnswer(qIndex, value) {
+      state.answers[qIndex] = value;
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const answered = state.answers.filter(a => a !== null && String(a).trim() !== '').length;
+      document.getElementById('answeredCount').innerText = answered;
+      const pct = (answered / questions.length) * 100;
+      document.getElementById('progressBar').style.width = pct + '%';
+    }
+
+    // ── Navigation & Logic ──
+    function startExam() {
+      const nameInput = document.getElementById('studentName');
+      const name = nameInput.value.trim();
+      
+      if (!name) {
+        nameInput.classList.add('input-error');
+        nameInput.placeholder = "اكتب اسمك الأول أولًا 😊";
+        setTimeout(() => nameInput.classList.remove('input-error'), 400);
+        return;
+      }
+      
+      state.studentName = name;
+      showScreen(2);
+      
+      // Animate cards entrance
+      const cards = document.querySelectorAll('.q-card');
+      cards.forEach((card, i) => {
+        setTimeout(() => card.classList.add('visible'), 20 * i); // Optimized stagger for 125 items
+      });
+    }
+
+    function showScreen(n) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen' + n).classList.add('active');
+      window.scrollTo(0, 0);
+    }
+
+    function showConfirmModal() { document.getElementById('confirmModal').classList.add('active'); }
+    function closeConfirmModal() { document.getElementById('confirmModal').classList.remove('active'); }
+
+    // ── Score Calculation (CRITICAL RULE) ──
+    function calculateScore(questions, answers, correctAnswers) {
+      let totalAnswered = 0;
+      let totalCorrect = 0;
+      let manualGrading = 0;
+      let autoGradedQuestions = 0;
+
+      for (let i = 0; i < questions.length; i++) {
+        const answer = answers[i];
+        const isEmpty = (
+          answer === null ||
+          answer === undefined ||
+          (typeof answer === 'string' && answer.trim() === '')
+        );
+
+        if (!isEmpty) {
+          totalAnswered++;
+          if (questions[i].type === 'essay') {
+            manualGrading++; // سؤال مقالي تمت الإجابة عليه ويحتاج تصحيح
+          } else {
+            autoGradedQuestions++;
+            if (correctAnswers[i] !== null) {
+              if (String(answer).trim().toLowerCase() === String(correctAnswers[i]).trim().toLowerCase()) {
+                totalCorrect++;
+              }
+            }
+          }
+        }
+      }
+
+      return {
+        answered: totalAnswered,
+        correct: totalCorrect,
+        skipped: questions.length - totalAnswered,
+        manual: manualGrading,
+        autoGradedTotal: autoGradedQuestions,
+        percentage: autoGradedQuestions > 0 ? Math.round((totalCorrect / autoGradedQuestions) * 100) : 0,
+        scoreLabel: `${totalCorrect} من ${autoGradedQuestions} (آلياً)`
+      };
+    }
+
+    function executeSubmit() {
+      closeConfirmModal();
+      const results = calculateScore(questions, state.answers, state.correctAnswers);
+      showResultsScreen(results);
+    }
+
+    function showResultsScreen(res) {
+      showScreen(3);
+      
+      document.getElementById('msgStudentName').innerText = state.studentName;
+      document.getElementById('scoreFraction').innerText = res.scoreLabel;
+      
+      document.getElementById('statAnswered').innerText = res.answered;
+      document.getElementById('statCorrect').innerText = res.correct;
+      document.getElementById('statWrong').innerText = res.autoGradedTotal - res.correct;
+      document.getElementById('statManual').innerText = res.manual;
+      document.getElementById('statSkipped').innerText = res.skipped;
+
+      // Animate Ring
+      const ring = document.getElementById('scoreRingProgress');
+      const circumference = 502; // 2 * pi * 80
+      const offset = circumference - (res.percentage / 100) * circumference;
+      
+      let ringColor = 'var(--danger)';
+      let badgeText = '📚 متأخرتش — ابدأ من الأساسيات';
+      
+      if (res.autoGradedTotal === 0 && res.manual > 0) {
+          ringColor = 'var(--gold)';
+          badgeText = '✍️ إجاباتك مقالية في انتظار التصحيح';
+          res.percentage = 100; // Just for visual fill
+      } else {
+          if (res.percentage >= 70) { ringColor = 'var(--success)'; badgeText = '🥇 جيد جداً! مستواك عالي'; triggerConfetti(); }
+          else if (res.percentage >= 40) { ringColor = 'var(--gold)'; badgeText = '💪 تمام — لازم تراجع أكتر'; }
+          if (res.percentage >= 90) badgeText = '🏆 ممتاز! أنت نجم الدفعة';
+          if (res.answered === 0) badgeText = '😅 ما أجبتش على أي سؤال!';
+      }
+
+      ring.style.stroke = ringColor;
+      document.getElementById('performanceBadge').innerText = badgeText;
+      document.getElementById('performanceBadge').style.color = ringColor;
+
+      setTimeout(() => {
+        ring.style.strokeDashoffset = isNaN(offset) ? circumference : offset;
+      }, 300);
+
+      animateValue('scoreValue', 0, res.percentage, 1500);
+      buildReviewSection();
+    }
+
+    function animateValue(id, start, end, duration) {
+      if(isNaN(end)) end = 0;
+      const obj = document.getElementById(id);
+      let startTimestamp = null;
+      const step = (timestamp) => {
+        if (!startTimestamp) startTimestamp = timestamp;
+        const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+        obj.innerHTML = Math.floor(progress * (end - start) + start);
+        if (progress < 1) window.requestAnimationFrame(step);
+      };
+      window.requestAnimationFrame(step);
+    }
+
+    function toggleReview() {
+      const el = document.getElementById('reviewContainer');
+      el.style.display = el.style.display === 'flex' ? 'none' : 'flex';
+    }
+
+    function buildReviewSection() {
+      const container = document.getElementById('reviewContainer');
+      container.innerHTML = '';
+      
+      questions.forEach((q, i) => {
+        const ans = state.answers[i];
+        const isEmpty = (ans === null || ans === undefined || (typeof ans === 'string' && ans.trim() === ''));
+        
+        let statusClass = '';
+        let statusIcon = '';
+        let feedback = '';
+
+        if (isEmpty) {
+          statusClass = 'skipped'; statusIcon = '⬜ تُركت بدون إجابة';
+          if (q.type === 'essay') {
+              feedback = `<div class="correct-ans" style="color:var(--gold);">الإجابة النموذجية: ${q.correct}</div>`;
+          } else {
+              feedback = `<div class="correct-ans">الإجابة الصحيحة: ${q.correct === 'true' ? 'صح' : (q.correct === 'false' ? 'خطأ' : q.correct)}</div>`;
+          }
+        } else {
+          if (q.type === 'essay') {
+            statusClass = 'manual'; 
+            statusIcon = '✍️ بانتظار التصحيح اليدوي';
+            feedback = `
+              <div style="margin-top:5px; padding-bottom:5px; border-bottom:1px solid rgba(255,255,255,0.1);">إجابتك: <strong style="color:white;">${ans}</strong></div>
+              <div class="correct-ans" style="margin-top:5px; color:var(--gold);">الإجابة النموذجية: ${q.correct}</div>
+            `;
+          } else {
+            const isCorrect = String(ans).trim().toLowerCase() === String(q.correct).trim().toLowerCase();
+            statusClass = isCorrect ? 'correct' : 'wrong';
+            statusIcon = isCorrect ? '✅ صح' : '❌ خطأ';
+            let displayCorrect = q.correct === 'true' ? 'صح' : (q.correct === 'false' ? 'خطأ' : q.correct);
+            let displayAns = ans === 'true' ? 'صح' : (ans === 'false' ? 'خطأ' : ans);
+            
+            feedback = `<div style="margin-top:5px;">إجابتك: <strong>${displayAns}</strong></div>`;
+            if(!isCorrect) feedback += `<div class="correct-ans">الإجابة الصحيحة: ${displayCorrect}</div>`;
+          }
+        }
+
+        const qTextClean = q.text.replace(/\n/g, ' ');
+        const item = document.createElement('div');
+        item.className = `review-item ${statusClass}`;
+        item.innerHTML = `
+          <div style="font-weight:bold; margin-bottom:5px;">سؤال ${i+1}: ${statusIcon}</div>
+          <p style="font-size:0.9rem;" class="${q.lang === 'ltr' ? 'ltr' : ''}" dir="${q.lang === 'ltr' ? 'ltr' : 'rtl'}">${qTextClean}</p>
+          ${feedback}
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    // ── Simple Confetti ──
+    function triggerConfetti() {
+      const colors = ['#f39c12', '#27ae60', '#2980b9', '#ecf0f1'];
+      for(let i=0; i<80; i++) {
+        const confetti = document.createElement('div');
+        confetti.style.position = 'fixed';
+        confetti.style.width = '10px';
+        confetti.style.height = '10px';
+        confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.left = Math.random() * 100 + 'vw';
+        confetti.style.top = '-10px';
+        confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+        confetti.style.zIndex = '9999';
+        confetti.style.pointerEvents = 'none';
+        document.body.appendChild(confetti);
+
+        const duration = Math.random() * 3 + 2;
+        confetti.animate([
+          { transform: `translate3d(0,0,0) rotate(0deg)`, opacity: 1 },
+          { transform: `translate3d(${Math.random()*200 - 100}px, 100vh, 0) rotate(${Math.random()*720}deg)`, opacity: 0 }
+        ], { duration: duration * 1000, easing: 'cubic-bezier(.37,0,.63,1)' });
+
+        setTimeout(() => confetti.remove(), duration * 1000);
+      }
+    }
+
+    // Init
+    initExam();
+  </script>
+</body>
+</html>
